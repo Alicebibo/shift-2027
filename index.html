@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f8a4c">
+<title>矽品 2027 班表</title>
+<meta name="description" content="2027 做二休二班表：哪天上班、哪天休假，一眼看懂（家人整理版，非官方）">
+<meta property="og:type" content="website">
+<meta property="og:title" content="矽品 2027 班表">
+<meta property="og:description" content="哪天上班、哪天休假，一眼看懂（家人整理版・非官方）">
+<meta property="og:url" content="https://alicebibo.github.io/shift-2027/">
+<meta property="og:image" content="https://alicebibo.github.io/shift-2027/cover.jpg?v=1">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<meta name="claude:search" content="2027 年做二休二的上班休假班表，手機優先的月曆 App 樣式。最上方大卡片直接顯示當天要上班還是休假與下一個休假日，接著是本週、可左右滑動的月曆、每月休假日清單與全年休假日一覽。類似排班表、休假月曆、班表查詢。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 給家人用的小工具，打開就知道「那天要不要上班」，零說明也看得懂
+   IDEA: 手機上的月曆 App——大狀態卡＋一週橫條＋單月月曆＋休假日清單
+   PICTURE: 依狀態變色的大卡片，下面是實心色塊月曆
+   COLOUR and TYPE: 綠(綠格)、粉(紅格)、紅字沿用紙本班表；上班白底黑字；Noto Sans TC 900 大字
+   LAYOUT: 手機單欄（卡片→本週→月曆→全年），桌機兩欄 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f4,#0f1311);--panel:light-dark(#ffffff,#181d1a);--ink:light-dark(#18201b,#eef3ef);
+--mute:light-dark(#6c7570,#97a19b);--line:light-dark(#e2e6e3,#29302c);
+--rest:light-dark(#2e9e5b,#3fbf73);--restSoft:light-dark(#dff3e6,#173a25);
+--off:light-dark(#c2509a,#e07ab9);--offSoft:light-dark(#f8e1ef,#3e1b31);
+--red:light-dark(#d4383f,#f0747a);--redSoft:light-dark(#fdecec,#3a1b1d);
+--work:light-dark(#ffffff,#1f2521);--workInk:light-dark(#2b332e,#dfe6e1);--sel:light-dark(#18201b,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid var(--rest);outline-offset:2px}
+.app{max-width:1100px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 2px 12px}
+.top h1{font-size:22px;font-weight:900;margin:0}
+.findBtn{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;font-size:15px;font-weight:700}
+.cols{display:grid;gap:14px}
+.hero{border-radius:26px;padding:20px 18px 18px;color:#fff;background:#3a4a42;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.hero.g,.hero.r{background:linear-gradient(150deg,#36b56a,#1f8a4c)}
+.hero.p{background:linear-gradient(150deg,#d763ac,#a83c82)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.date{flex:1;text-align:center;font-size:17px;font-weight:700;line-height:1.3}
+.date small{display:block;font-size:13px;font-weight:500;opacity:.85}
+.arrow{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px;flex:none}
+.arrow:disabled{opacity:.3}
+.big{position:relative;z-index:1;display:flex;align-items:baseline;gap:12px;margin:14px 0 6px}
+.big b{font-size:clamp(64px,19vw,96px);line-height:1;font-weight:900;letter-spacing:.04em}
+.tag{font-size:14px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.info{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.info div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px}
+.info span{display:block;font-size:12px;opacity:.85}
+.info strong{font-size:17px;white-space:nowrap}
+.todayBtn{position:relative;z-index:1;margin-top:12px;width:100%;min-height:44px;border-radius:14px;background:rgba(255,255,255,.95);color:#1d2621;font-weight:700}
+.note{position:relative;z-index:1;font-size:13px;opacity:.85;margin-top:8px;text-align:center}
+.card{background:var(--panel);border-radius:22px;padding:14px;border:1px solid var(--line)}
+.card h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.card h2 small{font-size:13px;color:var(--mute);font-weight:500}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.wd{border-radius:14px;padding:8px 0 9px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:76px;justify-content:center}
+.wd .w{font-size:12px;color:var(--mute)}
+.wd .n{font-size:19px;font-weight:900;line-height:1.1}
+.wd .s{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--line);color:var(--workInk)}
+.wd.g{background:var(--restSoft)}.wd.g .s{background:var(--rest);color:#fff}
+.wd.p{background:var(--offSoft)}.wd.p .s{background:var(--off);color:#fff}
+.wd.r{background:var(--redSoft)}.wd.r .n{color:var(--red)}.wd.r .s{background:var(--red);color:#fff}
+.wd.sel{box-shadow:inset 0 0 0 2.5px var(--sel)}
+.wd.out{opacity:.35}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mhead .t{font-size:24px;font-weight:900}
+.mhead .t small{font-size:13px;color:var(--mute);font-weight:500;margin-left:6px}
+.mbtn{width:44px;height:44px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:22px}
+.mbtn:disabled{opacity:.3}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:36px;padding:0 13px;border-radius:999px;background:var(--bg);font-size:14px;font-weight:700;color:var(--mute)}
+.chip.on{background:var(--ink);color:var(--panel)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat div{border-radius:14px;padding:8px 12px;display:flex;align-items:baseline;justify-content:space-between}
+.stat .a{background:var(--restSoft);color:var(--rest)}.stat .b{background:var(--bg);color:var(--workInk)}
+.stat span{font-size:14px;font-weight:700}.stat b{font-size:26px;font-weight:900;line-height:1.1}.stat b small{font-size:13px;margin-left:2px}
+.legendTop{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.legendTop span{flex:1 1 0;min-width:68px;text-align:center;font-size:13px;font-weight:700;border-radius:10px;padding:6px 4px;border:1px solid var(--line)}
+.legendTop .lg{background:var(--rest);color:#fff;border-color:var(--rest)}
+.legendTop .lp{background:var(--off);color:#fff;border-color:var(--off)}
+.legendTop .lr{background:var(--work);color:var(--red);border-color:var(--red)}
+.legendTop .lw{background:var(--work);color:var(--workInk)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;touch-action:pan-y}
+.h{text-align:center;font-size:12px;color:var(--mute);padding-bottom:2px}
+.h.sun{color:var(--red)}
+.d{min-height:56px;border-radius:12px;background:var(--work);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:var(--workInk);position:relative}
+.d .n{font-size:18px;font-weight:700;line-height:1.1}
+.d .l{font-size:11px;line-height:1.1;color:var(--mute);white-space:nowrap}
+.d.g{background:var(--rest);border-color:var(--rest);color:#fff}
+.d.p{background:var(--off);border-color:var(--off);color:#fff}
+.d.g .l,.d.p .l{color:#fff;font-weight:700}
+.d.r{color:var(--red)}.d.r .l{color:var(--red);font-weight:700}
+.d.sel{box-shadow:0 0 0 3px var(--panel),0 0 0 5.5px var(--sel);z-index:1}
+.d.today::before{content:"今";position:absolute;top:-6px;right:-4px;font-size:10px;font-weight:900;background:var(--sel);color:var(--panel);border-radius:999px;padding:1px 5px}
+.offList{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.offList h4{margin:0 0 8px;font-size:15px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{min-height:40px;padding:0 11px;border-radius:12px;font-weight:700;font-size:16px;color:#fff;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;border:1.5px solid transparent}
+.pill small{font-size:12px;font-weight:500;opacity:.9}
+.pill.g{background:var(--rest)}.pill.p{background:var(--off)}
+.pill.r{background:var(--work);color:var(--red);border-color:var(--red)}
+.pill.sel{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--sel)}
+.sec{font-size:20px;font-weight:900;margin:22px 4px 10px}
+.sec small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.year{display:grid;gap:10px}
+.ym{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
+.ym.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ymh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;width:100%;text-align:left;min-height:36px}
+.ymh b{font-size:18px;font-weight:900}
+.ymh span{font-size:13px;color:var(--mute);font-weight:700}
+.ymh span em{font-style:normal;color:var(--rest);font-size:16px}
+.foot{color:var(--mute);font-size:12.5px;line-height:1.7;margin:18px 4px 0;text-align:center}
+.toTop{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--panel);font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.2);z-index:9;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.show{opacity:1;pointer-events:auto}
+.sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheetBg.open{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 10px}
+.sheet h3{margin:0 0 12px;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.close{width:40px;height:40px;border-radius:50%;background:var(--bg);font-size:20px}
+.sl{font-size:13px;color:var(--mute);margin:4px 0 6px;font-weight:700}
+.mGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.mGrid button{min-height:44px;border-radius:12px;background:var(--bg);font-weight:700;font-size:15px}
+.mGrid button.on{background:var(--ink);color:var(--panel)}
+.dGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dGrid button{min-height:46px;border-radius:12px;background:var(--work);border:1px solid var(--line);font-weight:700;font-size:17px;color:var(--workInk)}
+.dGrid button.g{background:var(--rest);border-color:var(--rest);color:#fff}
+.dGrid button.p{background:var(--off);border-color:var(--off);color:#fff}
+.dGrid button.r{color:var(--red);border-color:var(--red)}
+@media(min-width:440px){.d{min-height:62px}.d .n{font-size:20px}}
+@media(min-width:600px){.sheetBg{align-items:center}.sheet{border-radius:24px}}
+@media(min-width:900px){
+  .cols{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
+  .left{position:sticky;top:20px;display:grid;gap:14px}
+  .d{min-height:70px}.year{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.hero{transition:background .3s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>2027 班表</h1>
+    <button class="findBtn" id="findBtn" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>查日期</button>
+  </header>
+
+  <div class="cols">
+    <div class="left">
+      <section class="hero" id="hero" aria-live="polite">
+        <div class="hrow">
+          <button class="arrow" id="prevD" aria-label="前一天">‹</button>
+          <div class="date" id="hDate"></div>
+          <button class="arrow" id="nextD" aria-label="後一天">›</button>
+        </div>
+        <div class="big"><b id="hBig"></b><span class="tag" id="hTag"></span></div>
+        <div class="info">
+          <div><span id="i1l"></span><strong id="i1"></strong></div>
+          <div><span id="i2l"></span><strong id="i2"></strong></div>
+        </div>
+        <button class="todayBtn" id="todayBtn" hidden>回到今天</button>
+        <div class="note" id="hNote"></div>
+      </section>
+
+      <section class="card">
+        <h2>這一週<small id="wRange"></small></h2>
+        <div class="week" id="week"></div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card" id="monthCard">
+        <div class="mhead">
+          <button class="mbtn" id="prevM" aria-label="上個月">‹</button>
+          <div class="t" id="mTitle"></div>
+          <button class="mbtn" id="nextM" aria-label="下個月">›</button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="stat" id="stat"></div>
+        <div class="legendTop" aria-hidden="true">
+          <span class="lg">綠格 休</span><span class="lp">紅格 休</span><span class="lr">紅字 休</span><span class="lw">黑字 上班</span>
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="offList">
+          <h4 id="offTitle"></h4>
+          <div class="pills" id="offPills"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <h2 class="sec" id="yearSec">全年休假日一覽<small id="yTotal"></small></h2>
+  <div class="year" id="year"></div>
+
+  <p class="foot">紙本班表的綠格、紅格、紅色數字都是休假，黑色數字是上班（做二休二）。<br>如有異動以公司公告為準。</p>
+</div>
+<button class="toTop" id="toTop" aria-label="回到頂端">↑ 回到頂端</button>
+<div class="sheetBg" id="sheetBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT">
+    <div class="grab"></div>
+    <h3 id="sheetT">查哪一天？<button class="close" id="sheetX" aria-label="關閉">×</button></h3>
+    <div class="sl">1. 選月份</div>
+    <div class="mGrid" id="sM"></div>
+    <div class="sl">2. 點日期（有顏色或紅字＝休假）</div>
+    <div class="dGrid" id="sD"></div>
+  </div>
+</div>
+
+<script>
+{
+// 紙本顏色：G＝綠格、P＝紅格，其餘休假日為紅字
+const G={1:[1,6,13,18,25],2:[6,11,18,23],3:[2,7,14,26,31],4:[7,12,19],5:[1,6,13,18,25,30],6:[6,18,23,30],7:[5,12,24,29],8:[5,10,17,22,29],9:[10,15,22,27],10:[4,16,21,28],11:[2,9,14,21],12:[3,8,15,20,27]};
+const P={1:[2,9,14,21,26],2:[2,7,14,19,26],3:[3,10,15,22,27],4:[3,8,15,20,27],5:[2,9,14,21,26,29],6:[2,7,14,19,26],7:[1,8,13,20,25],8:[1,6,13,18,25,30],9:[6,11,18,23,30],10:[5,12,17,24,29],11:[5,10,17,22,29],12:[4,11,16,23,28]};
+const HOL={"1-1":"元旦","2-5":"除夕","2-6":"春節","2-28":"和平","4-4":"兒童節","4-5":"清明","5-1":"勞動節","6-9":"端午","9-15":"中秋","10-10":"國慶"};
+const WD=["日","一","二","三","四","五","六"];
+const $=id=>document.getElementById(id);
+const D=(m,d)=>new Date(2027,m-1,d);
+const add=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
+const in27=x=>x.getFullYear()===2027;
+// 做二休二：1/1、1/2 休，1/3、1/4 上班，每 4 天一輪
+const isOff=x=>{const n=Math.round((x-D(1,1))/864e5);return ((n%4)+4)%4<2};
+const kind=x=>{if(!isOff(x))return"w";const m=x.getMonth()+1,d=x.getDate();return G[m].includes(d)?"g":P[m].includes(d)?"p":"r"};
+const lab={g:"綠格・休假",p:"紅格・休假",r:"紅字・休假",w:"上班日"};
+const md=x=>`${x.getMonth()+1}/${x.getDate()}`;
+const iso=x=>`${x.getFullYear()}-${x.getMonth()+1}-${x.getDate()}`;
+const rel=n=>n===1?"明天":n===2?"後天":n+" 天後";
+const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const hasToday=in27(today);
+let sel=hasToday?today:D(1,1),viewM=sel.getMonth()+1;
+
+function hero(){
+  const k=kind(sel),off=k!=="w",h=HOL[`${sel.getMonth()+1}-${sel.getDate()}`],isT=hasToday&&+sel===+today;
+  $("hero").className="hero "+k;
+  $("hDate").innerHTML=`${sel.getMonth()+1}月${sel.getDate()}日 星期${WD[sel.getDay()]}<small>${isT?"今天":"2027 年"}${h?"・"+h:""}</small>`;
+  $("hBig").textContent=off?"休假":"上班";$("hTag").textContent=lab[k];
+  let n=sel,c=0,flip=null;while(c<10){n=add(n,1);c++;if(!in27(n))break;if(isOff(n)!==off){flip={d:n,k:c};break}}
+  let run=1,a=sel;while(in27(add(a,-1))&&isOff(add(a,-1))===off){a=add(a,-1);run++}
+  if(off){$("i1l").textContent="這次連休";$("i1").textContent=`第 ${run} 天`;$("i2l").textContent="回去上班";$("i2").textContent=flip?`${md(flip.d)}・${rel(flip.k)}`:"—"}
+  else{$("i1l").textContent="下一個休假";$("i1").textContent=flip?`${md(flip.d)}（${WD[flip.d.getDay()]}）`:"—";$("i2l").textContent="含當天還要上班";$("i2").textContent=flip?`${flip.k-1} 天`:"—"}
+  $("todayBtn").hidden=!hasToday||isT;
+  $("hNote").textContent=hasToday?"":"現在還不是 2027 年，先顯示 1 月 1 日";
+  $("prevD").disabled=!in27(add(sel,-1));$("nextD").disabled=!in27(add(sel,1));
+}
+function week(){
+  const s=add(sel,-sel.getDay());let h="";
+  for(let i=0;i<7;i++){const x=add(s,i),ok=in27(x),k=ok?kind(x):"w";
+    h+=`<button class="wd ${k}${+x===+sel?" sel":""}${ok?"":" out"}" data-iso="${iso(x)}" ${ok?"":"disabled"}><span class="w">${WD[i]}</span><span class="n">${x.getDate()}</span><span class="s">${ok?(k==="w"?"班":"休"):""}</span></button>`}
+  $("week").innerHTML=h;$("wRange").textContent=`${md(s)} – ${md(add(s,6))}`;
+}
+function offDays(m){const a=[],days=new Date(2027,m,0).getDate();for(let d=1;d<=days;d++)if(isOff(D(m,d)))a.push(D(m,d));return a}
+function pills(m){return offDays(m).map(x=>`<button class="pill ${kind(x)}${+x===+sel?" sel":""}" data-iso="${iso(x)}">${x.getDate()}<small>週${WD[x.getDay()]}</small></button>`).join("")}
+function month(){
+  const m=viewM,first=D(m,1).getDay(),days=new Date(2027,m,0).getDate();let c=0;
+  let h=WD.map((w,i)=>`<div class="h${i?"":" sun"}">${w}</div>`).join("")+"<div></div>".repeat(first);
+  for(let d=1;d<=days;d++){const x=D(m,d),k=kind(x),hol=HOL[`${m}-${d}`];if(k!=="w")c++;
+    h+=`<button class="d ${k}${+x===+sel?" sel":""}${hasToday&&+x===+today?" today":""}" data-iso="${iso(x)}" aria-label="${m}月${d}日 ${k==="w"?"上班":"休假"}${hol?" "+hol:""}"><span class="n">${d}</span><span class="l">${hol||(k==="w"?"班":"休")}</span></button>`}
+  $("cal").innerHTML=h;
+  $("mTitle").innerHTML=`${m} 月<small>2027</small>`;
+  $("stat").innerHTML=`<div class="a"><span>休假</span><b>${c}<small>天</small></b></div><div class="b"><span>上班</span><b>${days-c}<small>天</small></b></div>`;
+  $("offTitle").textContent=`${m} 月休假日（共 ${c} 天）`;$("offPills").innerHTML=pills(m);
+  $("prevM").disabled=m===1;$("nextM").disabled=m===12;
+  document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",+b.dataset.m===m));
+  const on=document.querySelector(".chip.on");if(on){const p=on.parentElement;p.scrollTo({left:on.offsetLeft-p.offsetLeft-p.clientWidth/2+on.clientWidth/2})}
+  document.querySelectorAll(".ym").forEach(b=>b.classList.toggle("on",+b.dataset.m===m));
+}
+function year(){let h="";for(let m=1;m<=12;m++){const n=offDays(m).length,days=new Date(2027,m,0).getDate();
+  h+=`<section class="ym${m===viewM?" on":""}" data-m="${m}"><button class="ymh" data-ym="${m}" aria-label="在月曆打開${m}月"><b>${m} 月</b><span>休 <em>${n}</em> 天・上班 ${days-n} 天 ›</span></button><div class="pills">${pills(m)}</div></section>`}
+  $("year").innerHTML=h}
+let chips="",tot=0;for(let m=1;m<=12;m++){chips+=`<button class="chip" data-m="${m}">${m}月</button>`;tot+=offDays(m).length}
+$("chips").innerHTML=chips;$("yTotal").textContent=`全年休 ${tot} 天、上班 ${365-tot} 天；點日期可看當天`;
+
+function render(){hero();week();month();year()}
+function go(x){if(!in27(x))return;sel=x;viewM=x.getMonth()+1;render()}
+function setM(m){if(m<1||m>12)return;viewM=m;month()}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-iso]");
+  if(b&&!b.closest(".sheet")){const[y,m,d]=b.dataset.iso.split("-").map(Number);go(new Date(y,m-1,d));if(!b.classList.contains("wd")&&(innerWidth<900||b.classList.contains("pill")))scrollTo({top:0});return}
+  const c=e.target.closest(".chip");if(c)return setM(+c.dataset.m);
+  const ym=e.target.closest("[data-ym]");if(ym){setM(+ym.dataset.ym);$("monthCard").scrollIntoView()}
+});
+$("prevD").onclick=()=>go(add(sel,-1));$("nextD").onclick=()=>go(add(sel,1));
+$("todayBtn").onclick=()=>go(today);
+$("prevM").onclick=()=>setM(viewM-1);$("nextM").onclick=()=>setM(viewM+1);
+let sx=null,sy=0;const cal=$("cal");
+cal.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+cal.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)setM(viewM+(dx<0?1:-1))});
+const tt=$("toTop");addEventListener("scroll",()=>tt.classList.toggle("show",scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0});
+let sm=1;const bg=$("sheetBg");
+$("sM").innerHTML=Array.from({length:12},(_,i)=>`<button data-sm="${i+1}">${i+1}月</button>`).join("");
+function sheetDays(){document.querySelectorAll("[data-sm]").forEach(b=>b.classList.toggle("on",+b.dataset.sm===sm));
+  const first=D(sm,1).getDay(),days=new Date(2027,sm,0).getDate();
+  let h=WD.map((w,i)=>`<div class="h${i?"":" sun"}">${w}</div>`).join("")+"<div></div>".repeat(first);
+  for(let d=1;d<=days;d++)h+=`<button class="${kind(D(sm,d))}" data-sd="${d}" aria-label="${sm}月${d}日">${d}</button>`;
+  $("sD").innerHTML=h}
+function closeSheet(){bg.classList.remove("open");document.body.style.overflow=""}
+$("findBtn").onclick=()=>{sm=sel.getMonth()+1;sheetDays();bg.classList.add("open");document.body.style.overflow="hidden"};
+$("sheetX").onclick=closeSheet;
+bg.addEventListener("click",e=>{if(e.target===bg)return closeSheet();const m=e.target.closest("[data-sm]");if(m){sm=+m.dataset.sm;return sheetDays()}
+  const d=e.target.closest("[data-sd]");if(d){go(D(sm,+d.dataset.sd));closeSheet();scrollTo({top:0})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+render();
+}
+</script>
+</body>
+</html>
